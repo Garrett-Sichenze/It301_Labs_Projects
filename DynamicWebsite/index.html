@@ -3,8 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Keep track of the jobs and internships you apply to.">
-  <title>Application Tracker</title>
+  <title>Job Application Tracker</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -19,12 +18,23 @@
       margin-bottom: 20px;
     }
 
+    #main-content {
+      display: none;
+    }
+
     .summary-list {
       list-style: none;
       padding: 0;
       display: flex;
       flex-wrap: wrap;
-      gap: 20px;
+      gap: 10px;
+    }
+
+    .summary-list button {
+      padding: 8px 14px;
+      margin-top: 0;
+      background-color: white;
+      border: 1px solid #999;
     }
 
     .summary-number {
@@ -39,15 +49,12 @@
       margin-top: 10px;
     }
 
-    input, select, textarea {
+    input,
+    select,
+    textarea {
       width: 100%;
       padding: 6px;
       box-sizing: border-box;
-    }
-
-    .error {
-      color: red;
-      margin: 4px 0 0;
     }
 
     button {
@@ -55,11 +62,12 @@
       padding: 6px 12px;
     }
 
-    .card-buttons button {
-      margin-right: 6px;
+    #message {
+      font-weight: bold;
     }
 
-    .application-card {
+    /* Each application card */
+    #application-list article {
       border: 1px solid #999;
       padding: 10px;
       margin-bottom: 10px;
@@ -74,129 +82,82 @@
 </head>
 <body>
 
-  <header class="site-header">
+  <header>
     <h1>Job Application Tracker</h1>
     <p>Keep track of every job and internship you apply to.</p>
     <p>Signed in as <span id="user-email"></span> <button type="button" id="logout-button">Log Out</button></p>
   </header>
 
-  <main id="main-content" hidden>
+  <main id="main-content">
 
-    <section class="summary" aria-labelledby="summary-heading">
+    <section aria-labelledby="summary-heading">
       <h2 id="summary-heading">Summary</h2>
+      <p>Click a number to show only those applications.</p>
       <ul class="summary-list">
-        <li><span class="summary-number" id="total-count">0</span> Total</li>
-        <li><span class="summary-number" id="applied-count">0</span> Applied</li>
-        <li><span class="summary-number" id="interviewing-count">0</span> Interviewing</li>
-        <li><span class="summary-number" id="offer-count">0</span> Offers</li>
-        <li><span class="summary-number" id="rejected-count">0</span> Rejected</li>
-        <li><span class="summary-number" id="response-rate">0%</span> Response rate</li>
-        <li><span class="summary-number" id="followup-count">0</span> Follow-ups due this week</li>
+        <li><button type="button" id="stat-All"><span class="summary-number" id="All-count">0</span> Total</button></li>
+        <li><button type="button" id="stat-Applied"><span class="summary-number" id="Applied-count">0</span> Applied</button></li>
+        <li><button type="button" id="stat-Interviewing"><span class="summary-number" id="Interviewing-count">0</span> Interviewing</button></li>
+        <li><button type="button" id="stat-Offer"><span class="summary-number" id="Offer-count">0</span> Offers</button></li>
+        <li><button type="button" id="stat-Rejected"><span class="summary-number" id="Rejected-count">0</span> Rejected</button></li>
       </ul>
     </section>
 
-    <section class="form-section" aria-labelledby="form-heading">
+    <section aria-labelledby="form-heading">
       <h2 id="form-heading">Add an Application</h2>
+      <p id="message" role="status"></p>
 
-      <p class="message" id="form-message" role="status" hidden></p>
+      <form novalidate>
+        <label for="company">Company (required)</label>
+        <input type="text" id="company" maxlength="100">
 
-      <form id="application-form" novalidate>
-        <input type="hidden" id="application-id" name="applicationId">
+        <label for="position">Position (required)</label>
+        <input type="text" id="position" maxlength="100">
 
-        <div class="form-grid">
-          <div class="field">
-            <label for="company">Company <span class="required">(required)</span></label>
-            <input type="text" id="company" name="company" required maxlength="100">
-            <p class="error" id="company-error"></p>
-          </div>
+        <label for="dateApplied">Date applied (required)</label>
+        <input type="date" id="dateApplied">
 
-          <div class="field">
-            <label for="position">Position <span class="required">(required)</span></label>
-            <input type="text" id="position" name="position" required maxlength="100">
-            <p class="error" id="position-error"></p>
-          </div>
+        <label for="status">Status</label>
+        <select id="status">
+          <option value="Applied">Applied</option>
+          <option value="Interviewing">Interviewing</option>
+          <option value="Offer">Offer</option>
+          <option value="Rejected">Rejected</option>
+        </select>
 
-          <div class="field">
-            <label for="date-applied">Date applied <span class="required">(required)</span></label>
-            <input type="date" id="date-applied" name="dateApplied" required>
-            <p class="error" id="date-applied-error"></p>
-          </div>
+        <label for="followUpDate">Follow-up date (A week is recommended unless told otherwise)</label>
+        <input type="date" id="followUpDate">
 
-          <div class="field">
-            <label for="status">Status</label>
-            <select id="status" name="status">
-              <option value="Applied">Applied</option>
-              <option value="Interviewing">Interviewing</option>
-              <option value="Offer">Offer</option>
-              <option value="Rejected">Rejected</option>
-            </select>
-          </div>
+        <label for="link">Job posting link</label>
+        <input type="url" id="link" placeholder="https://">
 
-          <div class="field">
-            <label for="follow-up-date">Follow-up date (A week is recommended unless told otherwise)</label>
-            <input type="date" id="follow-up-date" name="followUpDate">
-            <p class="error" id="follow-up-date-error"></p>
-          </div>
+        <label for="notes">Notes</label>
+        <textarea id="notes" rows="3" maxlength="500"></textarea>
 
-          <div class="field">
-            <label for="link">Job posting link</label>
-            <input type="url" id="link" name="link" placeholder="https://">
-            <p class="error" id="link-error"></p>
-          </div>
-
-          <div class="field field-wide">
-            <label for="notes">Notes</label>
-            <textarea id="notes" name="notes" rows="3" maxlength="500"></textarea>
-          </div>
-        </div>
-
-        <div class="form-buttons">
-          <button type="submit" id="save-button">Save Application</button>
-          <button type="button" id="cancel-button" class="secondary">Cancel</button>
-        </div>
+        <button type="button" id="save-button">Save Application</button>
+        <button type="button" id="cancel-button">Cancel</button>
       </form>
     </section>
 
-    <section class="filters" aria-labelledby="filters-heading">
-      <h2 id="filters-heading">Find Applications</h2>
-      <div class="filter-row">
-        <div class="field">
-          <label for="search">Search by company or position</label>
-          <input type="search" id="search" name="search">
-        </div>
-        <div class="field">
-          <label for="status-filter">Filter by status</label>
-          <select id="status-filter" name="statusFilter">
-            <option value="All">All statuses</option>
-            <option value="Applied">Applied</option>
-            <option value="Interviewing">Interviewing</option>
-            <option value="Offer">Offer</option>
-            <option value="Rejected">Rejected</option>
-          </select>
-        </div>
-        <button type="button" id="clear-filters" class="secondary">Clear Filters</button>
-      </div>
+    <section aria-labelledby="search-heading">
+      <h2 id="search-heading">Find Applications</h2>
+      <label for="search">Search by company or position</label>
+      <input type="text" id="search">
+      <button type="button" id="search-button">Search</button>
     </section>
 
-    <section class="records" aria-labelledby="records-heading">
+    <section aria-labelledby="records-heading">
       <h2 id="records-heading">My Applications</h2>
       <p id="results-count">Showing 0 applications</p>
-
-      <p class="empty-message" id="empty-message">No applications yet. Add one using the form above.</p>
-
-      <div class="application-list" id="application-list">
-
-      </div>
+      <p id="empty-message"></p>
+      <div id="application-list"></div>
     </section>
 
   </main>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where }
-      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { getAuth, onAuthStateChanged, signOut }
-      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script>
     const firebaseConfig = {
       apiKey: "AIzaSyA-QEAmXG_8qGDVXXFWFFDPOP2pwVZNK5E",
       authDomain: "applicationtracker-9d2f6.firebaseapp.com",
@@ -206,245 +167,192 @@
       appId: "1:344838993294:web:e7c32c032b6eaaa08260df"
     };
 
-    const firebaseApp = initializeApp(firebaseConfig);
-    const db = getFirestore(firebaseApp);
-    const auth = getAuth(firebaseApp);
-    const applicationsRef = collection(db, "applications");
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
 
-    const form = document.getElementById("application-form");
-    const formHeading = document.getElementById("form-heading");
-    const saveButton = document.getElementById("save-button");
-    const idInput = document.getElementById("application-id");
-    const message = document.getElementById("form-message");
-    const list = document.getElementById("application-list");
-    const emptyMessage = document.getElementById("empty-message");
-    const resultsCount = document.getElementById("results-count");
-    const searchInput = document.getElementById("search");
-    const statusFilter = document.getElementById("status-filter");
+    const statuses = ['Applied', 'Interviewing', 'Offer', 'Rejected'];
+    const fields = ['company', 'position', 'dateApplied', 'status', 'followUpDate', 'link', 'notes'];
+    const message = document.getElementById('message');
 
-    let currentUser = null;    
-    let allApplications = [];  
+    let user = null;          
+    let applications = [];     
+    let statusFilter = 'All'; 
+    let editingId = '';        
 
-    onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        window.location.href = "login.html";  
+    auth.onAuthStateChanged((signedInUser) => {
+      if (signedInUser === null) {
+        window.location.href = 'login.html';
         return;
       }
-      currentUser = user;
-      document.getElementById("user-email").textContent = user.email;
-      document.getElementById("main-content").hidden = false;
+      user = signedInUser;
+      document.getElementById('user-email').textContent = user.email;
+      document.getElementById('main-content').style.display = 'block';
       loadApplications();
     });
 
-    document.getElementById("logout-button").addEventListener("click", () => signOut(auth));
-
-    function dateString(daysFromToday) {
-      const d = new Date();
-      d.setDate(d.getDate() + daysFromToday);
-      return d.toLocaleDateString("en-CA");
-    }
-
     async function loadApplications() {
-      const myApplications = query(applicationsRef, where("userId", "==", currentUser.uid));
-      const snapshot = await getDocs(myApplications);
-      allApplications = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-      showApplications();
-      updateSummary();
-    }
-
-    function createCard(app) {
-      const card = document.createElement("article");
-      card.className = "application-card";
-
-      const title = document.createElement("h3");
-      title.textContent = app.position + " at " + app.company;
-
-      const details = document.createElement("p");
-      details.textContent = "Status: " + app.status + " | Applied: " + app.dateApplied +
-        (app.followUpDate ? " | Follow up: " + app.followUpDate : "");
-      card.append(title, details);
-
-      if (app.link) {
-        const link = document.createElement("a");
-        link.href = app.link;
-        link.textContent = "View job posting";
-        link.target = "_blank";
-        card.append(link);
-      }
-
-      if (app.notes) {
-        const notes = document.createElement("p");
-        notes.textContent = "Notes: " + app.notes;
-        card.append(notes);
-      }
-
-      const buttons = document.createElement("div");
-      buttons.className = "card-buttons";
-
-      const editButton = document.createElement("button");
-      editButton.type = "button";
-      editButton.textContent = "Edit";
-      editButton.addEventListener("click", () => startEditing(app));
-
-      const deleteButton = document.createElement("button");
-      deleteButton.type = "button";
-      deleteButton.textContent = "Delete";
-      deleteButton.addEventListener("click", () => deleteApplication(app));
-
-      buttons.append(editButton, deleteButton);
-      card.append(buttons);
-      return card;
-    }
-
-    function showApplications() {
-      const search = searchInput.value.trim().toLowerCase();
-      const status = statusFilter.value;
-      list.replaceChildren();
-
-      const matches = allApplications.filter((app) => {
-        const text = (app.company + " " + app.position).toLowerCase();
-        return text.includes(search) && (status === "All" || app.status === status);
+      const snapshot = await db.collection('applications').where('userId', '==', user.uid).get();
+      applications = [];
+      snapshot.forEach((doc) => {
+        const app = doc.data();
+        app.id = doc.id;
+        applications.push(app);
       });
-
-      for (const app of matches) {
-        list.append(createCard(app));
-      }
-
-      resultsCount.textContent = "Showing " + matches.length + " of " + allApplications.length + " applications";
-
-      if (allApplications.length === 0) {
-        emptyMessage.textContent = "No applications yet. Add one using the form above.";
-      } else {
-        emptyMessage.textContent = "No applications match your search.";
-      }
-      emptyMessage.hidden = matches.length > 0;
+      updateSummary();
+      showApplications();
     }
 
     function updateSummary() {
-      const count = (s) => allApplications.filter((app) => app.status === s).length;
-      const total = allApplications.length;
-      const responses = count("Interviewing") + count("Offer") + count("Rejected");
-      const today = dateString(0);
-      const nextWeek = dateString(7);
-      const followUps = allApplications.filter((app) =>
-        app.followUpDate && app.followUpDate >= today && app.followUpDate <= nextWeek).length;
-
-      document.getElementById("total-count").textContent = total;
-      document.getElementById("applied-count").textContent = count("Applied");
-      document.getElementById("interviewing-count").textContent = count("Interviewing");
-      document.getElementById("offer-count").textContent = count("Offer");
-      document.getElementById("rejected-count").textContent = count("Rejected");
-      document.getElementById("response-rate").textContent =
-        (total > 0 ? Math.round((responses / total) * 100) : 0) + "%";
-      document.getElementById("followup-count").textContent = followUps;
+      document.getElementById('All-count').textContent = applications.length;
+      for (const status of statuses) {
+        document.getElementById(`${status}-count`).textContent =
+          applications.filter((app) => app.status === status).length;
+      }
     }
 
-    function validate(app) {
-      const errors = {
-        "company-error": app.company ? "" : "Company is required.",
-        "position-error": app.position ? "" : "Position is required.",
-        "date-applied-error": !app.dateApplied ? "Date applied is required."
-          : app.dateApplied > dateString(0) ? "Date applied can't be in the future." : "",
-        "follow-up-date-error": app.followUpDate && app.dateApplied && app.followUpDate < app.dateApplied
-          ? "Follow-up date can't be before the date applied." : "",
-        "link-error": document.getElementById("link").checkValidity() ? "" : "Enter a full link, like https://example.com."
-      };
-      let valid = true;
-      for (const id in errors) {
-        document.getElementById(id).textContent = errors[id];
-        if (errors[id]) valid = false;
+    function showApplications() {
+      const search = document.getElementById('search').value.toUpperCase();
+      const list = document.getElementById('application-list');
+      list.textContent = '';
+
+      const matches = applications.filter((app) =>
+        (statusFilter === 'All' || app.status === statusFilter) &&
+        `${app.company} ${app.position}`.toUpperCase().includes(search));
+
+      for (const app of matches) {
+        list.appendChild(createCard(app));
       }
-      return valid;
+
+      for (const status of ['All', ...statuses]) {
+        document.getElementById(`stat-${status}`).style.backgroundColor = status === statusFilter ? 'lightgray' : '';
+      }
+
+      document.getElementById('results-count').textContent =
+        `Showing ${matches.length} of ${applications.length} applications (${statusFilter})`;
+      document.getElementById('empty-message').textContent = matches.length === 0 ? 'No applications to show.' : '';
+    }
+
+    function createCard(app) {
+      const card = document.createElement('article');
+
+      const title = document.createElement('h3');
+      title.textContent = `${app.position} at ${app.company}`;
+      card.appendChild(title);
+
+      const details = document.createElement('p');
+      details.textContent = `Status: ${app.status} | Applied: ${app.dateApplied}`;
+      if (app.followUpDate !== '') {
+        details.textContent += ` | Follow up: ${app.followUpDate}`;
+      }
+      card.appendChild(details);
+
+      if (app.notes !== '') {
+        const notes = document.createElement('p');
+        notes.textContent = `Notes: ${app.notes}`;
+        card.appendChild(notes);
+      }
+
+      if (app.link !== '') {
+        const link = document.createElement('a');
+        link.href = app.link;
+        link.textContent = 'View job posting';
+        card.appendChild(link);
+      }
+
+      const editButton = document.createElement('button');
+      editButton.textContent = 'Edit';
+      editButton.addEventListener('click', () => startEditing(app));
+      card.appendChild(editButton);
+
+      const deleteButton = document.createElement('button');
+      deleteButton.textContent = 'Delete';
+      deleteButton.addEventListener('click', () => deleteApplication(app));
+      card.appendChild(deleteButton);
+
+      return card;
     }
 
     function startEditing(app) {
-      idInput.value = app.id;
-      document.getElementById("company").value = app.company;
-      document.getElementById("position").value = app.position;
-      document.getElementById("date-applied").value = app.dateApplied;
-      document.getElementById("status").value = app.status;
-      document.getElementById("follow-up-date").value = app.followUpDate || "";
-      document.getElementById("link").value = app.link || "";
-      document.getElementById("notes").value = app.notes || "";
-
-      formHeading.textContent = "Edit Application";
-      saveButton.textContent = "Update Application";
-      message.hidden = true;
-      formHeading.scrollIntoView({ behavior: "smooth" });
-    }
-
-    function resetForm() {
-      form.reset();
-      idInput.value = "";
-      formHeading.textContent = "Add an Application";
-      saveButton.textContent = "Save Application";
-      for (const error of document.querySelectorAll(".error")) error.textContent = "";
-    }
-
-    async function deleteApplication(app) {
-      if (!confirm("Delete " + app.position + " at " + app.company + "?")) return;
-
-      try {
-        await deleteDoc(doc(db, "applications", app.id));
-        if (idInput.value === app.id) resetForm();   
-        message.hidden = false;
-        message.textContent = "Application deleted.";
-        loadApplications();
-      } catch (error) {
-        console.error(error);
-        message.hidden = false;
-        message.textContent = "Couldn't delete the application: " + error.message;
+      editingId = app.id;
+      for (const field of fields) {
+        document.getElementById(field).value = app[field];
       }
+      document.getElementById('form-heading').textContent = 'Edit Application';
+      document.getElementById('save-button').textContent = 'Update Application';
+      message.textContent = '';
     }
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      message.hidden = false;
+    function clearForm() {
+      for (const field of fields) {
+        document.getElementById(field).value = '';
+      }
+      document.getElementById('status').value = 'Applied';
+      editingId = '';
+      document.getElementById('form-heading').textContent = 'Add an Application';
+      document.getElementById('save-button').textContent = 'Save Application';
+    }
 
-      const application = {
-        company: document.getElementById("company").value.trim(),
-        position: document.getElementById("position").value.trim(),
-        dateApplied: document.getElementById("date-applied").value,
-        status: document.getElementById("status").value,
-        followUpDate: document.getElementById("follow-up-date").value,
-        link: document.getElementById("link").value.trim(),
-        notes: document.getElementById("notes").value.trim(),
-        userId: currentUser.uid   
-      };
+    async function saveApplication() {
+      const app = { userId: user.uid };
+      for (const field of fields) {
+        app[field] = document.getElementById(field).value;
+      }
 
-      if (!validate(application)) {
-        message.textContent = "Please fix the errors below.";
+      if (app.company === '' || app.position === '' || app.dateApplied === '') {
+        message.textContent = 'Company, position and date applied are required.';
+        return;
+      }
+      if (app.followUpDate !== '' && app.followUpDate < app.dateApplied) {
+        message.textContent = "The follow-up date can't be before the date applied.";
         return;
       }
 
       try {
-        if (idInput.value) {
-          await updateDoc(doc(db, "applications", idInput.value), application);
-          message.textContent = "Application updated!";
+        if (editingId === '') {
+          await db.collection('applications').add(app);
+          message.textContent = 'Application saved!';
         } else {
-          await addDoc(applicationsRef, application);
-          message.textContent = "Application saved!";
+          await db.collection('applications').doc(editingId).update(app);
+          message.textContent = 'Application updated!';
         }
-        resetForm();
+        clearForm();
         loadApplications();
       } catch (error) {
-        console.error(error);
-        message.textContent = "Couldn't save the application: " + error.message;
+        message.textContent = `Could not save: ${error.message}`;
       }
-    });
+    }
 
-    document.getElementById("cancel-button").addEventListener("click", () => {
-      resetForm();
-      message.hidden = true;
-    });
+    async function deleteApplication(app) {
+      if (confirm(`Delete ${app.position} at ${app.company}?`)) {
+        try {
+          await db.collection('applications').doc(app.id).delete();
+          message.textContent = 'Application deleted.';
+          if (editingId === app.id) {
+            clearForm();
+          }
+          loadApplications();
+        } catch (error) {
+          message.textContent = `Could not delete: ${error.message}`;
+        }
+      }
+    }
 
-    searchInput.addEventListener("input", showApplications);
-    statusFilter.addEventListener("change", showApplications);
-    document.getElementById("clear-filters").addEventListener("click", () => {
-      searchInput.value = "";
-      statusFilter.value = "All";
-      showApplications();
+    for (const status of ['All', ...statuses]) {
+      document.getElementById(`stat-${status}`).addEventListener('click', () => {
+        statusFilter = status;
+        showApplications();
+      });
+    }
+
+    document.getElementById('save-button').addEventListener('click', saveApplication);
+    document.getElementById('search-button').addEventListener('click', showApplications);
+    document.getElementById('cancel-button').addEventListener('click', () => {
+      clearForm();
+      message.textContent = '';
     });
+    document.getElementById('logout-button').addEventListener('click', () => auth.signOut());
   </script>
+
 </body>
 </html>
