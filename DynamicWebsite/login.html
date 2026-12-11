@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log In | Job Application Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    section {
+      border: 1px solid #ccc;
+      padding: 15px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    input {
+      width: 100%;
+      padding: 6px;
+      box-sizing: border-box;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 6px 12px;
+    }
+
+    #message {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Job Application Tracker</h1>
+  </header>
+
+  <main>
+    <section aria-labelledby="login-heading">
+      <h2 id="login-heading">Log In</h2>
+
+      <form novalidate>
+        <label for="email">Email</label>
+        <input type="email" id="email" autocomplete="email">
+
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="current-password">
+
+        <button type="button" id="login-button">Log In</button>
+      </form>
+
+      <p id="message" role="alert"></p>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-QEAmXG_8qGDVXXFWFFDPOP2pwVZNK5E",
+      authDomain: "applicationtracker-9d2f6.firebaseapp.com",
+      projectId: "applicationtracker-9d2f6",
+      storageBucket: "applicationtracker-9d2f6.firebasestorage.app",
+      messagingSenderId: "344838993294",
+      appId: "1:344838993294:web:e7c32c032b6eaaa08260df"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const message = document.getElementById('message');
+
+    auth.onAuthStateChanged((user) => {
+      if (user !== null) {
+        window.location.href = 'index.html';
+      }
+    });
+
+    document.getElementById('login-button').addEventListener('click', async () => {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      if (email === '' || password === '') {
+        message.textContent = 'Enter your email and password.';
+        return;
+      }
+
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        window.location.href = 'index.html';
+      } catch (error) {
+        message.textContent = 'Login failed. Check your email and password.';
+      }
+    });
+  </script>
+
+</body>
+</html>
